@@ -1,0 +1,9 @@
+Predictor class,N - RF,N - XGBoost,P - RF,P - XGBoost,K - RF,K - XGBoost
+"NIR bands (B8, B8A)",89.4,69.4,51.7,36.9,32.1,38.8
+"Red-edge bands (B5, B6, B7)",7.2,16.2,40.8,46.1,14.2,10.7
+"SWIR bands (B11, B12)",0.2,0.4,0.6,0.3,13.5,13.4
+"Visible bands (B2, B3, B4)",0.5,0.1,1.0,2.5,10.0,5.6
+Vegetation-vigour indices,1.6,10.1,1.7,2.0,0.3,4.3
+Red-edge index (NDRE),0.0,1.4,0.1,0.3,0.1,0.0
+Moisture indices,0.6,0.8,1.0,5.3,0.0,4.5
+Brightness / salinity indices,0.5,1.7,3.2,6.6,29.8,22.8

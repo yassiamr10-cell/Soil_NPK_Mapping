@@ -1,0 +1,25 @@
+observed_class,nutrient,model,pred Very low,pred Low,pred Medium,pred High
+obs Very low,N,RF,7,4,0,0
+obs Low,N,RF,5,40,5,0
+obs Medium,N,RF,0,5,37,1
+obs High,N,RF,0,0,4,2
+obs Very low,N,XGB,6,5,0,0
+obs Low,N,XGB,3,41,6,0
+obs Medium,N,XGB,0,6,36,1
+obs High,N,XGB,0,0,3,3
+obs Very low,P,RF,0,3,0,0
+obs Low,P,RF,0,63,4,0
+obs Medium,P,RF,0,1,28,0
+obs High,P,RF,0,0,3,8
+obs Very low,P,XGB,1,2,0,0
+obs Low,P,XGB,1,60,6,0
+obs Medium,P,XGB,0,3,24,2
+obs High,P,XGB,0,0,3,8
+obs Very low,K,RF,56,7,0,0
+obs Low,K,RF,5,33,1,0
+obs Medium,K,RF,0,2,3,1
+obs High,K,RF,0,0,2,0
+obs Very low,K,XGB,56,7,0,0
+obs Low,K,XGB,6,32,1,0
+obs Medium,K,XGB,0,2,2,2
+obs High,K,XGB,0,0,2,0

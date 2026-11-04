@@ -76,7 +76,7 @@ var imgNov = getMonthlyComposite(2024, 11);
 var imgJan = getMonthlyComposite(2025, 1);
 
 // --- 4. CORRECTED indices ---------------------------------------------
-//     Each formula matches Table 2 of the manuscript exactly.
+//     Each formula matches Table 3 of the manuscript exactly.
 function addIndices(img) {
   var B2  = img.select('B2'),  B3  = img.select('B3'),  B4  = img.select('B4'),
       B5  = img.select('B5'),  B8  = img.select('B8'),  B8A = img.select('B8A'),
@@ -97,7 +97,7 @@ function addIndices(img) {
   var BSI   = img.expression('((SW1 + R) - (N + B)) / ((SW1 + R) + (N + B))',
                              {SW1: B11, R: B4, N: B8, B: B2}).rename('BSI');
 
-  // CORRECTED: SI is the product of the two SWIR bands, per Khan et al. (2005).
+  // SI is a study-specific exploratory product of the two SWIR bands; no external index attribution is claimed.
   var SI    = img.expression('SW1 * SW2', {SW1: B11, SW2: B12}).rename('SI');
 
   // CORRECTED: VSSI per Dehni and Lounis (2012).

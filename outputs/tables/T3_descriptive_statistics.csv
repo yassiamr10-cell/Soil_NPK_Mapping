@@ -1,0 +1,4 @@
+Nutrient,Unit,n,Minimum,Q1,Median,Mean,Q3,Maximum,SD,CV_percent,Skewness,Kurtosis
+Total N (Kjeldahl),mg kg-1,110,600.0,1141.22,1413.215,1613.256,1892.438,3400.0,652.416,40.441,1.035,0.316
+Available P (Olsen),mg kg-1,110,1.14,13.892,24.215,30.755,39.22,149.93,23.386,76.04,2.048,6.235
+Exchangeable K (NH4OAc),mg kg-1,110,14.0,26.132,35.27,42.806,49.072,168.4,25.319,59.149,2.062,6.019

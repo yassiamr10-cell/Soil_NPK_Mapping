@@ -19,12 +19,13 @@ import rasterio
 from rasterio.warp import calculate_default_transform, reproject, Resampling
 import geopandas as gpd
 
-BASE  = r"d:\Doctorat\article1\outputs_fast"
+ARTICLE_ROOT = os.environ.get("BENIMOUSSA_ARTICLE_ROOT", r"d:\Doctorat\article1")
+BASE  = os.path.join(ARTICLE_ROOT, "outputs_fast")
 FINAL = os.path.join(BASE, "FINAL")
 RES   = os.path.join(FINAL, "results")
 MAPS  = os.path.join(FINAL, "maps")
 FIG   = os.path.join(FINAL, "figures")
-SHP   = r"d:\Doctorat\article1\Beni_Moussa.shp"
+SHP   = os.path.join(ARTICLE_ROOT, "Beni_Moussa.shp")
 os.makedirs(FIG, exist_ok=True)
 
 DST_EPSG = 26191                     # Merchich / Nord Maroc
@@ -133,7 +134,7 @@ aoa, ext = load_proj(os.path.join(MAPS, "AOA_10m.tif"), resampling=Resampling.ne
 outside = (aoa < 0.5)
 
 CRS_NOTE = (f"Projection: Merchich / Nord Maroc (EPSG:{DST_EPSG})   |   axis units km"
-            f"   |   prediction grid 10 m   |   source Sentinel-2 MSI L2A")
+            f"   |   nominal prediction grid 10 m   |   source Sentinel-2 MSI L2A")
 GREY_MASK = "#C9CFC8"
 
 
@@ -151,8 +152,7 @@ for b, g in pts.groupby("block"):
 ax.legend(title="Spatial CV block", ncol=5, fontsize=6.2, title_fontsize=6.8,
           loc="upper left", handletextpad=0.2, columnspacing=0.7,
           frameon=True, framealpha=0.92, edgecolor="#D9DFD8")
-ax.set_title("(a)  Sampling design: 110 composite topsoil samples (0-20 cm) and the "
-             "10 spatial cross-validation blocks", fontsize=8.8, loc="left", pad=6)
+ax.set_title("(a)  Sampling design", fontsize=8.8, loc="left", pad=6)
 
 ax = axes[1]
 im = ax.imshow(di, extent=ext, origin="upper", cmap="magma_r", vmin=0,
@@ -161,10 +161,7 @@ base_panel(ax, ext, bnd, pts, ptsize=5)
 cb = fig.colorbar(im, ax=ax, fraction=0.021, pad=0.012)
 cb.set_label("Dissimilarity index (DI)", fontsize=7.6); cb.ax.tick_params(labelsize=7)
 cb.ax.axhline(msum["aoa_threshold"], color="#00E5FF", lw=1.6)
-ax.set_title(f"(b)  Predictor-space dissimilarity and area of applicability "
-             f"(threshold DI = {msum['aoa_threshold']:.2f}; "
-             f"{msum['pct_inside_aoa']:.1f} % of the district inside)",
-             fontsize=8.8, loc="left", pad=6)
+ax.set_title("(b)  Dissimilarity and applicability domain", fontsize=8.8, loc="left", pad=6)
 fig.text(0.5, 0.004, CRS_NOTE, ha="center", fontsize=6.6, color="#46524D")
 fig.tight_layout(h_pad=1.6)
 fig.savefig(os.path.join(FIG, "Figure_1_study_area_and_design.png"), dpi=DPI)
@@ -174,7 +171,7 @@ print("wrote Figure_1")
 
 
 # ============================== Figure 8 / 9 : continuous 10 m nutrient maps
-def continuous_figure(algo, fname, title):
+def continuous_figure(algo, fname):
     fig, axes = plt.subplots(3, 1, figsize=(7.8, 9.4))
     for i, tgt in enumerate(TARGETS):
         ax = axes[i]
@@ -188,11 +185,7 @@ def continuous_figure(algo, fname, title):
         base_panel(ax, e, bnd, pts, ptsize=5)
         cb = fig.colorbar(im, ax=ax, fraction=0.021, pad=0.012, extend="both")
         cb.set_label("mg kg$^{-1}$", fontsize=7.6); cb.ax.tick_params(labelsize=7)
-        obs = df[tgt]
-        ax.set_title(f"{PANEL[i]}  {LONGNAME[tgt]} - colour range "
-                     f"{vmin:,.0f}-{vmax:,.0f} mg kg$^{{-1}}$ "
-                     f"(observed {obs.min():,.1f}-{obs.max():,.1f})",
-                     fontsize=8.8, loc="left", pad=6)
+        ax.set_title(f"{PANEL[i]}  {LONGNAME[tgt]}", fontsize=8.8, loc="left", pad=6)
         if i == 0:
             ax.legend(handles=[
                 Line2D([], [], marker="o", ls="", mfc="none", mec="#111111", ms=4,
@@ -201,7 +194,6 @@ def continuous_figure(algo, fname, title):
                        label="outside area of applicability")],
                 loc="upper left", fontsize=6.4, framealpha=0.92, frameon=True,
                 edgecolor="#D9DFD8")
-    fig.suptitle(title, y=0.999, fontsize=10)
     fig.text(0.5, 0.003, CRS_NOTE, ha="center", fontsize=6.6, color="#46524D")
     fig.tight_layout(h_pad=1.5)
     fig.savefig(os.path.join(FIG, fname), dpi=DPI)
@@ -210,12 +202,8 @@ def continuous_figure(algo, fname, title):
     print("wrote", fname)
 
 
-continuous_figure("RF", "Figure_8_continuous_maps_RF.png",
-                  "Random Forest predicted soil macronutrient concentrations at 10 m, "
-                  "masked outside the area of applicability")
-continuous_figure("XGB", "Figure_9_continuous_maps_XGB.png",
-                  "XGBoost predicted soil macronutrient concentrations at 10 m, "
-                  "masked outside the area of applicability")
+continuous_figure("RF", "Figure_8_continuous_maps_RF.png")
+continuous_figure("XGB", "Figure_9_continuous_maps_XGB.png")
 
 
 # ==================================== Figure 10 : local uncertainty maps
@@ -235,11 +223,7 @@ for i, tgt in enumerate(TARGETS):
     cb.set_label("Ensemble SD (mg kg$^{-1}$)", fontsize=7.6); cb.ax.tick_params(labelsize=7)
     with np.errstate(invalid="ignore", divide="ignore"):
         rel = 100 * np.nanmedian(am / np.where(np.abs(m) < 1e-6, np.nan, m))
-    ax.set_title(f"{PANEL[i]}  {LONGNAME[tgt]} - between-tree standard deviation "
-                 f"(median relative uncertainty {rel:.1f} %)",
-                 fontsize=8.8, loc="left", pad=6)
-fig.suptitle("Local prediction uncertainty of the Random Forest maps, expressed as the "
-             "standard deviation across the regression-tree ensemble", y=0.999, fontsize=10)
+    ax.set_title(f"{PANEL[i]}  {LONGNAME[tgt]}", fontsize=8.8, loc="left", pad=6)
 fig.text(0.5, 0.003, CRS_NOTE, ha="center", fontsize=6.6, color="#46524D")
 fig.tight_layout(h_pad=1.5)
 fig.savefig(os.path.join(FIG, "Figure_10_uncertainty_maps.png"), dpi=DPI)
@@ -251,7 +235,7 @@ print("wrote Figure_10")
 # ==================================== Figure 11 : fertility class maps
 CLS_COL = ["#FFFFCC", "#C2E699", "#78C679", "#238443"]     # YlGn, sequential low -> high
 CLS_NAME = ["Very low", "Low", "Medium", "High"]
-TH = {"N": [1000, 1500, 3000], "P": [15, 30, 60], "K": [40, 80, 120]}
+TH = {"N": [1000, 1500, 3000], "P": [6.5, 30, 60], "K": [40, 80, 120]}
 cmap = ListedColormap(CLS_COL)
 norm = BoundaryNorm([-0.5, 0.5, 1.5, 2.5, 3.5], cmap.N)
 
@@ -269,21 +253,21 @@ for i, tgt in enumerate(TARGETS):
     base_panel(ax, e, bnd, pts, ptsize=5)
     sub = casum[casum.nutrient == tgt].reset_index(drop=True)
     th = TH[tgt]
-    lab = [f"< {th[0]:,}", f"{th[0]:,}-{th[1]:,}", f"{th[1]:,}-{th[2]:,}", f"> {th[2]:,}"]
+    lab = [f"< {th[0]:,}", f"{th[0]:,}-{th[1]:,}",
+           f"{th[1]:,}-{th[2]:,}", f"≥ {th[2]:,}"]
+    def area_percent(value):
+        # Preserve a nonzero mapped share that would round to 0.0%.
+        return f"{value:.2f}" if 0 < value < 0.1 else f"{value:.1f}"
     handles = [Rectangle((0, 0), 1, 1, facecolor=CLS_COL[j], edgecolor="#555", lw=0.5,
                          label=f"{CLS_NAME[j]} ({lab[j]}): "
-                               f"{sub.iloc[j].rf_inAOA_pct:.1f} % | "
+                               f"{area_percent(sub.iloc[j].rf_inAOA_pct)} % | "
                                f"{sub.iloc[j].rf_inAOA_ha:,.0f} ha")
                for j in range(4)]
     ax.legend(handles=handles, loc="upper left", fontsize=6.2, ncol=2,
               frameon=True, framealpha=0.93, edgecolor="#D9DFD8",
               handlelength=1.1, handleheight=1.0, columnspacing=0.9,
               title=f"{tgt} class (mg kg$^{{-1}}$)", title_fontsize=6.6)
-    ax.set_title(f"{PANEL[i]}  {LONGNAME[tgt]} - fertility classes within the area of "
-                 f"applicability", fontsize=8.8, loc="left", pad=6)
-fig.suptitle("Reclassified soil fertility maps derived from the Random Forest 10 m "
-             "predictions (areas reported inside the applicability domain)",
-             y=0.999, fontsize=10)
+    ax.set_title(f"{PANEL[i]}  {LONGNAME[tgt]}", fontsize=8.8, loc="left", pad=6)
 fig.text(0.5, 0.003, CRS_NOTE, ha="center", fontsize=6.6, color="#46524D")
 fig.tight_layout(h_pad=1.5)
 fig.savefig(os.path.join(FIG, "Figure_11_fertility_classes.png"), dpi=DPI)

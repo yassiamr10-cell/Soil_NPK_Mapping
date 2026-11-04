@@ -1,0 +1,7 @@
+variable,kind,nugget,partial_sill,range_m,nugget_ratio
+N,observed,307019.281,188226.8105,60000.0,0.6199
+N,RF residuals,45273.8768,8349.4804,60000.0,0.8443
+P,observed,383.8207,272.1826,60000.0,0.5851
+P,RF residuals,130.8173,0.0,60000.0,1.0
+K,observed,542.075,118.4445,21085.5514,0.8207
+K,RF residuals,162.6983,29.2771,11619.3064,0.8475

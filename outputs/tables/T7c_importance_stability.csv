@@ -1,0 +1,7 @@
+target,model,n_stable_predictors,n_total
+K,RF,0,40
+K,XGB,0,40
+N,RF,2,40
+N,XGB,1,40
+P,RF,3,40
+P,XGB,4,40

@@ -1,0 +1,11 @@
+worldcover_code,class,pixels,area_ha,eligible_for_mapping
+10,Tree cover (retained for orchards),2166172,18187.47,True
+20,Shrubland,303243,2546.07,False
+30,Grassland (retained for forage),1234553,10365.47,True
+40,Cropland,5414246,45458.73,True
+50,Built-up,160873,1350.71,False
+60,Bare / sparse vegetation,54139,454.56,False
+80,Permanent water,8943,75.09,False
+90,Herbaceous wetland,2,0.02,False
+all,District valid mapping grid,9342171,78438.12,False
+eligible,Agricultural eligibility mask,8814971,74011.67,True

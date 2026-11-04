@@ -23,7 +23,8 @@ import sklearn, xgboost, scipy
 
 warnings.filterwarnings("ignore")
 SEED = 42
-BASE  = r"d:\Doctorat\article1\outputs_fast"
+ARTICLE_ROOT = os.environ.get("BENIMOUSSA_ARTICLE_ROOT", r"d:\Doctorat\article1")
+BASE  = os.path.join(ARTICLE_ROOT, "outputs_fast")
 FINAL = os.path.join(BASE, "FINAL")
 RES   = os.path.join(FINAL, "results")
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 60)
@@ -183,17 +184,12 @@ def main():
     print("BASELINE MODELS (identical outer spatial folds)")
     print("=" * 110)
 
-    def sph(h, nug, sill, rng_):
-        h = np.asarray(h, float)
-        v = np.where(h < rng_, nug + sill * (1.5 * h / rng_ - 0.5 * (h / rng_) ** 3), nug + sill)
-        return np.where(h == 0, nug, v)
-
     base_rows = []
     for tgt in TARGETS:
         y = df[tgt].values.astype(float)
         preds = {k: np.full(len(y), np.nan) for k in
                  ["Mean (intercept only)", "Ridge regression", "PLS regression",
-                  "Ordinary kriging", "Regression kriging (RF + OK residuals)"]}
+                  "Inverse-distance weighting (IDW)", "RF + IDW residuals"]}
         for b in np.unique(blocks):
             te, tr = blocks == b, blocks != b
             preds["Mean (intercept only)"][te] = y[tr].mean()
@@ -204,10 +200,10 @@ def main():
             preds["PLS regression"][te] = PLSRegression(n_components=nc).fit(Ztr, y[tr]).predict(Zte).ravel()
             d = np.sqrt((xm[te][:, None] - xm[tr][None, :]) ** 2 + (ym[te][:, None] - ym[tr][None, :]) ** 2)
             w = 1.0 / np.maximum(d, 50.0) ** 2
-            preds["Ordinary kriging"][te] = (w * y[tr]).sum(1) / w.sum(1)
+            preds["Inverse-distance weighting (IDW)"][te] = (w * y[tr]).sum(1) / w.sum(1)
             rf = RandomForestRegressor(**RF_FIXED, max_features=0.4, min_samples_leaf=1).fit(X[tr], y[tr])
             res_tr = y[tr] - rf.predict(X[tr])
-            preds["Regression kriging (RF + OK residuals)"][te] = (
+            preds["RF + IDW residuals"][te] = (
                 rf.predict(X[te]) + (w * res_tr).sum(1) / w.sum(1))
         for k, p in preds.items():
             m = metrics(y, p); m.update(target=tgt, model=k, scheme="nested spatial CV")

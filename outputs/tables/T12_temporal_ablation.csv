@@ -1,0 +1,19 @@
+nutrient,model,covariate_set,n_predictors,R2,RMSE,MAE
+N,RF,November 2024 only,20,0.8832,221.9867,168.8803
+N,RF,January 2025 only,20,0.4932,462.3276,336.8234
+N,RF,Both monthly composites,40,0.8849,220.3124,168.1136
+N,XGB,November 2024 only,20,0.89,215.3803,160.9941
+N,XGB,January 2025 only,20,0.3915,506.5979,364.3114
+N,XGB,Both monthly composites,40,0.8859,219.3522,168.6711
+P,RF,November 2024 only,20,0.7742,11.0629,6.3977
+P,RF,January 2025 only,20,0.2814,19.7344,12.2353
+P,RF,Both monthly composites,40,0.7662,11.2568,6.4098
+P,XGB,November 2024 only,20,0.7412,11.8434,6.8229
+P,XGB,January 2025 only,20,0.1216,21.8182,14.1496
+P,XGB,Both monthly composites,40,0.7308,12.0781,6.8527
+K,RF,November 2024 only,20,0.7592,12.3674,6.9501
+K,RF,January 2025 only,20,0.568,16.566,10.6672
+K,RF,Both monthly composites,40,0.7444,12.7416,7.0806
+K,XGB,November 2024 only,20,0.7339,13.0009,7.8391
+K,XGB,January 2025 only,20,0.5183,17.4931,11.6116
+K,XGB,Both monthly composites,40,0.7359,12.9534,7.5231

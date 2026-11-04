@@ -17,11 +17,13 @@ from rasterio.windows import Window
 from joblib import load
 import pandas as pd
 
-BASE  = r"d:\Doctorat\article1\outputs_fast"
+ARTICLE_ROOT = os.environ.get("BENIMOUSSA_ARTICLE_ROOT", r"d:\Doctorat\article1")
+BASE  = os.path.join(ARTICLE_ROOT, "outputs_fast")
 FINAL = os.path.join(BASE, "FINAL")
 RES   = os.path.join(FINAL, "results")
 MAPS  = os.path.join(FINAL, "maps")
-COV   = r"d:\Doctorat\article1\covariates_clipped"
+COV   = os.path.join(ARTICLE_ROOT, "covariates_clipped")
+AGMASK = os.path.join(FINAL, "data", "ESA_WorldCover_agricultural_eligibility_10m.tif")
 
 DATES   = ["2024_11", "2025_01"]
 BANDS   = ["B2", "B3", "B4", "B5", "B6", "B7", "B8", "B8A", "B11", "B12"]
@@ -31,7 +33,7 @@ TARGETS = ["N", "P", "K"]
 ROWCHUNK = 100          # raster rows per window
 SD_TREES = 120          # trees used for the between-tree dispersion estimate
 
-THRESH = {"N": [1000, 1500, 3000], "P": [15, 30, 60], "K": [40, 80, 120]}
+THRESH = {"N": [1000, 1500, 3000], "P": [6.5, 30, 60], "K": [40, 80, 120]}
 
 
 def indices_from_bands(b):
@@ -101,6 +103,7 @@ def main():
 
     band_src = {f"{b}_{d}": rasterio.open(os.path.join(COV, f"{b}_{d}.tif"))
                 for d in DATES for b in BANDS}
+    agmask_src = rasterio.open(AGMASK)
 
     # ---------- output rasters ----------
     outs = {}
@@ -138,6 +141,8 @@ def main():
         valid = np.ones((nr, W), bool)
         for a in bands.values():
             valid &= np.isfinite(a)
+        # R4: only the documented agricultural eligibility classes are mapped.
+        valid &= agmask_src.read(1, window=win).astype(bool)
         nv = int(valid.sum())
 
         blank = np.full((nr, W), np.nan, np.float32)
@@ -195,19 +200,22 @@ def main():
             xgbp = models[(tgt, "XGB")].predict(Xp).astype(np.float32)
 
             for nm, arr in (("RF", mean), ("RF_SD", sdv), ("XGB", xgbp)):
-                a = blank.copy(); a[valid] = arr
+                # Delivered prediction layers are defined only inside the AOA.  Preserve
+                # the DI/AOA layers themselves, but write nodata for extrapolative pixels.
+                a = blank.copy(); a[valid] = np.where(inside, arr, np.nan)
                 outs[f"{tgt}_{nm}"].write(a, 1, window=win)
                 st = stats[f"{tgt}_{nm}"]
-                st["n"] += nv; st["s"] += float(arr.sum())
-                st["ss"] += float((arr.astype(np.float64) ** 2).sum())
-                st["mn"] = min(st["mn"], float(arr.min())); st["mx"] = max(st["mx"], float(arr.max()))
+                in_arr = arr[inside]
+                st["n"] += len(in_arr); st["s"] += float(in_arr.sum())
+                st["ss"] += float((in_arr.astype(np.float64) ** 2).sum())
+                st["mn"] = min(st["mn"], float(in_arr.min())); st["mx"] = max(st["mx"], float(in_arr.max()))
 
             th = THRESH[tgt]
             crf = np.digitize(mean, th); cxg = np.digitize(xgbp, th)
             hist[tgt]["RF"] += np.bincount(crf, minlength=4)
             hist[tgt]["XGB"] += np.bincount(cxg, minlength=4)
             hist_aoa[tgt] += np.bincount(crf[inside], minlength=4)
-            np.add.at(agree[tgt], (crf, cxg), 1)
+            np.add.at(agree[tgt], (crf[inside], cxg[inside]), 1)
 
         del Xp
         if wi % 5 == 0 or wi == nwin - 1:
@@ -216,6 +224,7 @@ def main():
 
     for s in band_src.values():
         s.close()
+    agmask_src.close()
     for o in outs.values():
         o.close()
 

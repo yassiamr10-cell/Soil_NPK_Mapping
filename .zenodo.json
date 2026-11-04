@@ -2,7 +2,7 @@
   "title": "Soil macronutrient mapping in the Beni Moussa irrigated district, Tadla Plain, Morocco: data, code and 10 m products",
   "upload_type": "dataset",
   "license": "cc-by-4.0",
-  "version": "1.0.0",
+  "version": "2.0.0-r2",
   "creators": [
     {
       "name": "Amrouss, Yassine",
@@ -49,5 +49,5 @@
     "random forest",
     "XGBoost"
   ],
-  "description": "Analysis-ready data, complete analysis code, cross-validation fold assignments, out-of-fold predictions and georeferenced 10 m prediction, uncertainty, dissimilarity and applicability rasters supporting the article 'High-resolution mapping of soil macronutrients in a semi-arid climate (Morocco) using Sentinel-2 data and machine learning models', submitted to Environmental Monitoring and Assessment. 110 composite topsoil samples (0-20 cm) and 40 Sentinel-2 predictors; performance assessed by nested spatial block cross-validation over 10 spatial blocks. The eleven 10 m GeoTIFFs are included in this Zenodo record but not in the GitHub repository."
+  "description": "R2 corrected analysis-ready data, analysis code, cross-validation fold assignments, out-of-fold predictions and georeferenced 10 m prediction, uncertainty, dissimilarity and applicability rasters supporting the article 'High-resolution mapping of soil macronutrients in a semi-arid climate (Morocco) using Sentinel-2 data and machine learning models'. The package contains 110 composite topsoil samples, 40 Sentinel-2 predictors and an agricultural-eligibility mask. Performance is assessed by nested spatial block cross-validation over 10 blocks. The 11 large GeoTIFFs belong in the Zenodo record but not in the GitHub repository."
 }

@@ -1,0 +1,17 @@
+Session information
+===================
+python      3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]
+platform    Windows-11-10.0.26200-SP0
+numpy       2.5.1
+pandas      2.3.3
+scikit-learn 1.9.0
+xgboost     3.4.0
+scipy       1.18.0
+random seed 42
+outer folds 10 spatial blocks (leave-one-block-out)
+inner folds GroupKFold(5) on training blocks only
+RF grid     [{'max_features': 0.2, 'min_samples_leaf': 1}, {'max_features': 0.2, 'min_samples_leaf': 3}, {'max_features': 0.4, 'min_samples_leaf': 1}, {'max_features': 0.4, 'min_samples_leaf': 3}, {'max_features': 0.7, 'min_samples_leaf': 1}, {'max_features': 0.7, 'min_samples_leaf': 3}]
+RF fixed    {'n_estimators': 500, 'random_state': 42, 'n_jobs': 1}
+XGB grid    [{'colsample_bytree': 0.6, 'learning_rate': 0.05, 'max_depth': 3}, {'colsample_bytree': 0.6, 'learning_rate': 0.05, 'max_depth': 5}, {'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_depth': 3}, {'colsample_bytree': 0.6, 'learning_rate': 0.1, 'max_depth': 5}, {'colsample_bytree': 0.9, 'learning_rate': 0.05, 'max_depth': 3}, {'colsample_bytree': 0.9, 'learning_rate': 0.05, 'max_depth': 5}, {'colsample_bytree': 0.9, 'learning_rate': 0.1, 'max_depth': 3}, {'colsample_bytree': 0.9, 'learning_rate': 0.1, 'max_depth': 5}]
+XGB fixed   {'n_estimators': 500, 'subsample': 0.8, 'random_state': 42, 'n_jobs': 1, 'objective': 'reg:squarederror', 'verbosity': 0, 'min_child_weight': 3}
+predictors  40

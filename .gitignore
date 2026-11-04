@@ -12,3 +12,9 @@ venv/
 *.log
 # 10 m rasters are distributed via Zenodo, not Git
 outputs/maps/*.tif
+
+# Local covariates and regenerated map rasters
+covariates_clipped/
+outputs/maps/*.tif
+__pycache__/
+*.pyc

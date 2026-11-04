@@ -10,3 +10,5 @@
 *.shp  binary
 *.shx  binary
 *.dbf  binary
+*.tif binary
+*.tiff binary

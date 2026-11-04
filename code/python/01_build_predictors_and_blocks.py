@@ -7,7 +7,7 @@ Fixes applied (referee comment M5):
   * VSSI was stored as -NDSI            -> recomputed correctly as 2*B3 - 5*(B4+B8)
   * MNDWI was stored as (B3-B12)/(B3+B12) -> recomputed correctly as (B3-B11)/(B3+B11)
   * NDSI  was a mislabelled duplicate of MNDWI -> removed
-  * NDRE  is computed as (B8A-B5)/(B8A+B5); Table 2 corrected accordingly
+  * NDRE  is computed as (B8A-B5)/(B8A+B5); Table 3 corrected accordingly
 Result: 10 bands + 10 indices, 2 acquisitions = 40 independent predictors.
 
 Spatial blocks (referee comment M2): spatial k-means on projected coordinates,
@@ -17,7 +17,8 @@ import numpy as np, pandas as pd, os, json
 from pyproj import Transformer
 from sklearn.cluster import KMeans
 
-BASE  = r"d:\Doctorat\article1\outputs_fast"
+ARTICLE_ROOT = os.environ.get("BENIMOUSSA_ARTICLE_ROOT", r"d:\Doctorat\article1")
+BASE  = os.path.join(ARTICLE_ROOT, "outputs_fast")
 FINAL = os.path.join(BASE, "FINAL")
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 60)
 
@@ -151,7 +152,7 @@ def main():
            "EVI": "Huete et al. (2002)", "GNDVI": "Gitelson et al. (1996)",
            "NDRE": "Gitelson and Merzlyak (1994)", "NDMI": "Gao (1996)",
            "MNDWI": "Xu (2006)", "BSI": "Rikimaru et al. (2002)",
-           "SI": "Khan et al. (2005)", "VSSI": "Dehni and Lounis (2012)"}
+           "SI": "This study: exploratory B11 x B12 interaction", "VSSI": "Dehni and Lounis (2012)"}
     inv = []
     for d in DATES:
         acq = "12 November 2024" if d == "2024_11" else "16 January 2025"

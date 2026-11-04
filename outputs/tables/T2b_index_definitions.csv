@@ -1,0 +1,11 @@
+Index,Sentinel-2 formula,Source bands,Limiting native resolution (m),Reference
+NDVI,(B8 - B4)/(B8 + B4),"B4, B8",10,Rouse et al. (1974)
+SAVI,1.5 x (B8 - B4)/(B8 + B4 + 0.5),"B4, B8",10,Huete (1988)
+EVI,2.5 x (B8 - B4)/(B8 + 6B4 - 7.5B2 + 1),"B2, B4, B8",10,Huete et al. (2002)
+GNDVI,(B8 - B3)/(B8 + B3),"B3, B8",10,Gitelson et al. (1996)
+NDRE,(B8A - B5)/(B8A + B5),"B5, B8A",20,Gitelson and Merzlyak (1994)
+NDMI,(B8 - B11)/(B8 + B11),"B8, B11",20,Gao (1996)
+MNDWI,(B3 - B11)/(B3 + B11),"B3, B11",20,Xu (2006)
+BSI,((B11 + B4) - (B8 + B2))/((B11 + B4) + (B8 + B2)),"B2, B4, B8, B11",20,Rikimaru et al. (2002)
+SI,B11 x B12,"B11, B12",20,This study: exploratory B11 x B12 interaction
+VSSI,2 x B3 - 5 x (B4 + B8),"B3, B4, B8",10,Dehni and Lounis (2012)

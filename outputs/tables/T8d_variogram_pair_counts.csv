@@ -1,0 +1,121 @@
+variable,kind,lag_mid_m,n_pairs
+N,observed,741.594,52
+N,observed,2224.783,159
+N,observed,3707.972,231
+N,observed,5191.161,299
+N,observed,6674.35,339
+N,observed,8157.539,342
+N,observed,9640.728,318
+N,observed,11123.917,310
+N,observed,12607.106,302
+N,observed,14090.295,298
+N,observed,15573.484,295
+N,observed,17056.673,259
+N,observed,18539.862,248
+N,observed,20023.051,246
+N,observed,21506.24,228
+N,observed,22989.429,204
+N,observed,24472.618,193
+N,observed,25955.806,183
+N,observed,27438.995,160
+N,observed,28922.184,130
+N,RF residuals,741.594,52
+N,RF residuals,2224.783,159
+N,RF residuals,3707.972,231
+N,RF residuals,5191.161,299
+N,RF residuals,6674.35,339
+N,RF residuals,8157.539,342
+N,RF residuals,9640.728,318
+N,RF residuals,11123.917,310
+N,RF residuals,12607.106,302
+N,RF residuals,14090.295,298
+N,RF residuals,15573.484,295
+N,RF residuals,17056.673,259
+N,RF residuals,18539.862,248
+N,RF residuals,20023.051,246
+N,RF residuals,21506.24,228
+N,RF residuals,22989.429,204
+N,RF residuals,24472.618,193
+N,RF residuals,25955.806,183
+N,RF residuals,27438.995,160
+N,RF residuals,28922.184,130
+P,observed,741.594,52
+P,observed,2224.783,159
+P,observed,3707.972,231
+P,observed,5191.161,299
+P,observed,6674.35,339
+P,observed,8157.539,342
+P,observed,9640.728,318
+P,observed,11123.917,310
+P,observed,12607.106,302
+P,observed,14090.295,298
+P,observed,15573.484,295
+P,observed,17056.673,259
+P,observed,18539.862,248
+P,observed,20023.051,246
+P,observed,21506.24,228
+P,observed,22989.429,204
+P,observed,24472.618,193
+P,observed,25955.806,183
+P,observed,27438.995,160
+P,observed,28922.184,130
+P,RF residuals,741.594,52
+P,RF residuals,2224.783,159
+P,RF residuals,3707.972,231
+P,RF residuals,5191.161,299
+P,RF residuals,6674.35,339
+P,RF residuals,8157.539,342
+P,RF residuals,9640.728,318
+P,RF residuals,11123.917,310
+P,RF residuals,12607.106,302
+P,RF residuals,14090.295,298
+P,RF residuals,15573.484,295
+P,RF residuals,17056.673,259
+P,RF residuals,18539.862,248
+P,RF residuals,20023.051,246
+P,RF residuals,21506.24,228
+P,RF residuals,22989.429,204
+P,RF residuals,24472.618,193
+P,RF residuals,25955.806,183
+P,RF residuals,27438.995,160
+P,RF residuals,28922.184,130
+K,observed,741.594,52
+K,observed,2224.783,159
+K,observed,3707.972,231
+K,observed,5191.161,299
+K,observed,6674.35,339
+K,observed,8157.539,342
+K,observed,9640.728,318
+K,observed,11123.917,310
+K,observed,12607.106,302
+K,observed,14090.295,298
+K,observed,15573.484,295
+K,observed,17056.673,259
+K,observed,18539.862,248
+K,observed,20023.051,246
+K,observed,21506.24,228
+K,observed,22989.429,204
+K,observed,24472.618,193
+K,observed,25955.806,183
+K,observed,27438.995,160
+K,observed,28922.184,130
+K,RF residuals,741.594,52
+K,RF residuals,2224.783,159
+K,RF residuals,3707.972,231
+K,RF residuals,5191.161,299
+K,RF residuals,6674.35,339
+K,RF residuals,8157.539,342
+K,RF residuals,9640.728,318
+K,RF residuals,11123.917,310
+K,RF residuals,12607.106,302
+K,RF residuals,14090.295,298
+K,RF residuals,15573.484,295
+K,RF residuals,17056.673,259
+K,RF residuals,18539.862,248
+K,RF residuals,20023.051,246
+K,RF residuals,21506.24,228
+K,RF residuals,22989.429,204
+K,RF residuals,24472.618,193
+K,RF residuals,25955.806,183
+K,RF residuals,27438.995,160
+K,RF residuals,28922.184,130

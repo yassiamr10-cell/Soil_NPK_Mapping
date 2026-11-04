@@ -11,7 +11,8 @@ from matplotlib.ticker import MaxNLocator
 from matplotlib.lines import Line2D
 from scipy.optimize import curve_fit
 
-BASE  = r"d:\Doctorat\article1\outputs_fast"
+ARTICLE_ROOT = os.environ.get("BENIMOUSSA_ARTICLE_ROOT", r"d:\Doctorat\article1")
+BASE  = os.path.join(ARTICLE_ROOT, "outputs_fast")
 FINAL = os.path.join(BASE, "FINAL")
 RES   = os.path.join(FINAL, "results")
 FIG   = os.path.join(FINAL, "figures")
@@ -20,7 +21,7 @@ os.makedirs(FIG, exist_ok=True)
 TARGETS = ["N", "P", "K"]
 LABEL = {"N": "Total nitrogen (N)", "P": "Available phosphorus (P)",
          "K": "Exchangeable potassium (K)"}
-PANEL = ["(a)", "(b)", "(c)"]
+PANEL = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)"]
 DPI = 400
 
 plt.rcParams.update({
@@ -94,8 +95,6 @@ def obs_pred_figure(algo, fname, color):
         ax.legend(loc="lower right", fontsize=7.2, handlelength=1.8)
         ax.xaxis.set_major_locator(MaxNLocator(5)); ax.yaxis.set_major_locator(MaxNLocator(5))
 
-    fig.suptitle(f"{'Random Forest' if algo=='RF' else 'XGBoost'} — held-out predictions "
-                 f"from nested spatial block cross-validation", y=1.03, fontsize=10.5)
     fig.tight_layout(w_pad=2.2)
     fig.savefig(os.path.join(FIG, fname), dpi=DPI)
     fig.savefig(os.path.join(FIG, fname.replace(".png", ".pdf")))
@@ -113,7 +112,7 @@ schemes = ["calibration", "nested random CV", "nested spatial CV"]
 snames = ["Calibration\n(not validation)", "Nested\nrandom CV", "Nested\nspatial CV"]
 BSTYLE = [("Ridge regression", (0, (5, 2)), "#8A6212"),
           ("PLS regression", (0, (2, 2)), "#3F6B33"),
-          ("Ordinary kriging", (0, (6, 2, 1, 2)), "#5B7C99")]
+          ("Inverse-distance weighting (IDW)", (0, (6, 2, 1, 2)), "#5B7C99")]
 for i, tgt in enumerate(TARGETS):
     ax = axes[i]
     xpos = np.arange(3); wbar = 0.34
@@ -142,10 +141,6 @@ for i, tgt in enumerate(TARGETS):
 h, l = axes[0].get_legend_handles_labels()
 fig.legend(h, l, loc="lower center", bbox_to_anchor=(0.5, -0.075), ncol=5, fontsize=8,
            columnspacing=1.8, handlelength=1.8)
-fig.suptitle("Model performance by validation scheme, with bootstrap 95 % confidence "
-             "intervals on the spatial-CV estimate and non-machine-learning baselines\n"
-             "(the intercept-only model gives a negative $R^2$ for all three nutrients "
-             "and is below the axis)", y=1.06, fontsize=9.6)
 fig.tight_layout(w_pad=2.4)
 fig.savefig(os.path.join(FIG, "Figure_5_validation_schemes.png"), dpi=DPI)
 fig.savefig(os.path.join(FIG, "Figure_5_validation_schemes.pdf"))
@@ -173,9 +168,9 @@ pi["cls"] = pi.family.map(CLASS)
 pi["date"] = pi.variable.str.rsplit("_", n=2).str[1:].str.join("_")
 pi["pos"] = pi.perm_importance.clip(lower=0)
 
-fig = plt.figure(figsize=(11.2, 8.6))
-gs = fig.add_gridspec(2, 3, height_ratios=[0.72, 1.35], hspace=0.60, wspace=0.34,
-                      top=0.895, bottom=0.075)
+fig = plt.figure(figsize=(11.2, 9.2))
+gs = fig.add_gridspec(2, 3, height_ratios=[0.72, 1.35], hspace=0.82, wspace=0.34,
+                      top=0.95, bottom=0.065)
 
 for i, tgt in enumerate(TARGETS):
     ax = fig.add_subplot(gs[0, i])
@@ -193,7 +188,7 @@ for i, tgt in enumerate(TARGETS):
     ax.set_title(LABEL[tgt], pad=8)
     softgrid(ax); panel_tag(ax, i, dx=-0.17 if i == 0 else -0.12)
 h, l = fig.axes[0].get_legend_handles_labels()
-fig.legend(h, l, loc="center", bbox_to_anchor=(0.5, 0.508), ncol=4, fontsize=8.2,
+fig.legend(h, l, loc="center", bbox_to_anchor=(0.5, 0.525), ncol=4, fontsize=8.2,
            columnspacing=1.6, handlelength=1.3, handletextpad=0.5)
 
 TAG2 = ["(d)", "(e)", "(f)"]
@@ -210,16 +205,11 @@ for i, tgt in enumerate(TARGETS):
     ax.set_xlabel("Increase in RMSE when permuted\n(fraction of fold RMSE)")
     ax.axvline(0, color="#6E7B75", lw=0.8)
     nstable = int((s.perm_importance > s.perm_sd).sum())
-    ax.set_title(f"{tgt} — Random Forest · {nstable}/15 exceed their between-fold SD",
-                 fontsize=8.2, pad=7)
+    ax.set_title(f"{tgt} — Random Forest", fontsize=8.2, pad=7)
     softgrid(ax)
     ax.text(-0.42 if i == 0 else -0.38, 1.075, TAG2[i], transform=ax.transAxes,
             fontsize=11, fontweight="bold", va="top", ha="left")
 
-fig.suptitle("Permutation importance measured on held-out spatial folds\n"
-             "(a–c) aggregated by predictor class   ·   (d–f) 15 strongest individual "
-             "predictors with between-fold standard deviation",
-             y=0.985, fontsize=10)
 fig.savefig(os.path.join(FIG, "Figure_6_permutation_importance.png"), dpi=DPI)
 fig.savefig(os.path.join(FIG, "Figure_6_permutation_importance.pdf"))
 plt.close(fig)
@@ -233,9 +223,11 @@ iu = np.triu_indices(len(x), 1)
 d = D[iu]
 
 
-def emp_variogram(v, nbin=14, maxlag=None):
+def emp_variogram(v, nbin=20, maxlag=None):
     g = (0.5 * (v[:, None] - v[None, :]) ** 2)[iu]
-    maxlag = maxlag or np.percentile(d, 45)
+    # R7: retain substantially more of the distance distribution than the
+    # former 45th-percentile window, and publish the pair count in every lag.
+    maxlag = maxlag or np.percentile(d, 80)
     m = d <= maxlag
     edges = np.linspace(0, maxlag, nbin + 1)
     idx = np.digitize(d[m], edges) - 1
@@ -261,6 +253,7 @@ def fit_sph(vg):
 
 
 vg_rows = []
+pair_rows = []
 fig, axes = plt.subplots(2, 3, figsize=(11.0, 6.4))
 for i, tgt in enumerate(TARGETS):
     for row, (lab, v) in enumerate([
@@ -268,6 +261,8 @@ for i, tgt in enumerate(TARGETS):
             ("RF residuals", ovp[tgt].values - ovp[f"{tgt}_RF_spatialCV"].values)]):
         ax = axes[row, i]
         vg = emp_variogram(v)
+        for h, _, n_pairs in vg:
+            pair_rows.append(dict(variable=tgt, kind=lab, lag_mid_m=h, n_pairs=int(n_pairs)))
         p = fit_sph(vg)
         ax.scatter(vg[:, 0] / 1000, vg[:, 1], s=30, facecolor=C_RF if row == 0 else C_XGB,
                    edgecolor="white", lw=0.6, zorder=4)
@@ -288,16 +283,13 @@ for i, tgt in enumerate(TARGETS):
         ax.set_ylabel("Semivariance" if i == 0 else "")
         ax.set_title(f"{tgt} — {lab}", fontsize=9, pad=6)
         softgrid(ax)
-        if row == 0:
-            panel_tag(ax, i, dx=-0.19 if i == 0 else -0.13)
-fig.suptitle("Empirical variograms of the observed nutrients (top) and of Random Forest "
-             "spatial-CV residuals (bottom), with fitted spherical models",
-             y=1.005, fontsize=10)
+        panel_tag(ax, row * 3 + i, dx=-0.19 if i == 0 else -0.17, dy=1.12)
 fig.tight_layout(w_pad=2.0, h_pad=1.6)
 fig.savefig(os.path.join(FIG, "Figure_7_variograms.png"), dpi=DPI)
 fig.savefig(os.path.join(FIG, "Figure_7_variograms.pdf"))
 plt.close(fig)
 pd.DataFrame(vg_rows).to_csv(os.path.join(RES, "04_variogram_parameters.csv"), index=False)
+pd.DataFrame(pair_rows).to_csv(os.path.join(RES, "04_variogram_pair_counts.csv"), index=False)
 print("wrote Figure_7")
 
 
@@ -308,9 +300,14 @@ def morans_I(v, bw):
     return (len(v) / w.sum()) * (w * np.outer(z, z)).sum() / (z ** 2).sum()
 
 
-mor = [dict(bandwidth_km=bw / 1000, **{t: round(morans_I(ovp[t].values.astype(float), bw), 3)
-                                       for t in TARGETS})
-       for bw in [1000, 2000, 3000, 5000, 10000]]
+mor = []
+for bw in [1000, 2000, 3000, 5000, 10000]:
+    pairs = D <= bw
+    np.fill_diagonal(pairs, False)
+    mor.append(dict(bandwidth_km=bw / 1000,
+                    n_pairs=int(pairs.sum() // 2),
+                    **{t: round(morans_I(ovp[t].values.astype(float), bw), 3)
+                       for t in TARGETS}))
 pd.DataFrame(mor).to_csv(os.path.join(RES, "04_morans_I.csv"), index=False)
 print("wrote Moran's I")
 print("\nSTEP 04 complete.")

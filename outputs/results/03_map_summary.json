@@ -1,0 +1,14 @@
+{
+  "crs": "EPSG:4326",
+  "pixel_x_m": 8.453,
+  "pixel_y_m": 9.933,
+  "pixel_ha": 0.008396,
+  "n_valid_pixels": 8719774,
+  "mapped_area_ha": 73212.4,
+  "aoa_threshold": 0.4683046318280719,
+  "n_inside_aoa": 6777549,
+  "pct_inside_aoa": 77.73,
+  "ha_inside_aoa": 56905.2,
+  "ha_outside_aoa": 16307.2,
+  "di_median": 0.2835562825202942
+}

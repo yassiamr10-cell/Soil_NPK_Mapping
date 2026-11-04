@@ -5,14 +5,15 @@ and matching CSVs.
 """
 import numpy as np, pandas as pd, os, json
 
-BASE  = r"d:\Doctorat\article1\outputs_fast"
+ARTICLE_ROOT = os.environ.get("BENIMOUSSA_ARTICLE_ROOT", r"d:\Doctorat\article1")
+BASE  = os.path.join(ARTICLE_ROOT, "outputs_fast")
 FINAL = os.path.join(BASE, "FINAL")
 RES   = os.path.join(FINAL, "results")
 TAB   = os.path.join(FINAL, "tables")
 os.makedirs(TAB, exist_ok=True)
 TARGETS = ["N", "P", "K"]
 CLS = ["Very low", "Low", "Medium", "High"]
-TH = {"N": [1000, 1500, 3000], "P": [15, 30, 60], "K": [40, 80, 120]}
+TH = {"N": [1000, 1500, 3000], "P": [6.5, 30, 60], "K": [40, 80, 120]}
 
 df   = pd.read_csv(os.path.join(RES, "01_analysis_ready_dataset.csv"))
 inv  = pd.read_csv(os.path.join(RES, "01_predictor_inventory.csv"))
@@ -30,6 +31,9 @@ ras  = pd.read_csv(os.path.join(RES, "03_raster_summary.csv"))
 care = pd.read_csv(os.path.join(RES, "03_class_areas.csv"))
 agr  = pd.read_csv(os.path.join(RES, "03_RF_XGB_agreement_summary.csv"))
 msum = json.load(open(os.path.join(RES, "03_map_summary.json")))
+land = pd.read_csv(os.path.join(RES, "03_landcover_eligibility_summary.csv"))
+vpair = pd.read_csv(os.path.join(RES, "04_variogram_pair_counts.csv"))
+abl = pd.read_csv(os.path.join(RES, "12_temporal_ablation_same_outer_folds.csv"))
 
 T = {}
 
@@ -157,6 +161,24 @@ T["T7d_permutation_importance_full"] = pi[["target", "model", "variable", "cls",
 T["T8_variogram_parameters"] = vg.round(4)
 T["T8b_morans_I"] = mor
 T["T8c_block_design"] = bdes
+T["T8d_variogram_pair_counts"] = vpair.round(3)
+
+# R5: fold-level diagnostic statistics and nearest retained training point.
+frows = []
+for block, g in ovp.groupby("block", sort=True):
+    tr = ovp[ovp.block != block]
+    a = g[["x_m", "y_m"]].to_numpy(float); b = tr[["x_m", "y_m"]].to_numpy(float)
+    nearest = np.sqrt(((a[:, None, :] - b[None, :, :]) ** 2).sum(2)).min() / 1000
+    for target in TARGETS:
+        y = g[target].to_numpy(float)
+        for model, suffix in [("RF", "RF_spatialCV"), ("XGBoost", "XGB_spatialCV")]:
+            q = g[f"{target}_{suffix}"].to_numpy(float)
+            sst = ((y-y.mean())**2).sum()
+            frows.append(dict(block=int(block), n=len(g), nutrient=target, model=model,
+                              R2=1-((y-q)**2).sum()/sst if sst else np.nan,
+                              RMSE=np.sqrt(np.mean((y-q)**2)),
+                              nearest_training_point_km=nearest))
+T["T8e_fold_level_performance"] = pd.DataFrame(frows).round(4)
 
 # ---------------- Table 9 : class confusion / kappa ------------------------
 def kappa_mat(a, b, k=4):
@@ -196,14 +218,17 @@ T["T9c_observed_class_counts"] = obs_counts
 T["T10_class_areas"] = care.round(2)
 T["T10b_raster_summary"] = ras.round(3)
 T["T10c_RF_XGB_map_agreement"] = agr.round(4)
+T["T10e_landcover_eligibility"] = land.round(2)
 T["T10d_map_metadata"] = pd.DataFrame([
     ["Coordinate reference system (rasters)", "EPSG:4326 — WGS 84 geographic"],
     ["Coordinate reference system (figures)", "EPSG:26191 — Merchich / Nord Maroc"],
     ["Nominal grid resolution", "10 m"],
     ["Effective pixel size at 32.3 N", f"{msum['pixel_x_m']:.2f} x {msum['pixel_y_m']:.2f} m"],
     ["Pixel area", f"{msum['pixel_ha']:.5f} ha"],
-    ["Valid prediction pixels", f"{msum['n_valid_pixels']:,}"],
-    ["Mapped area", f"{msum['mapped_area_ha']:,.0f} ha"],
+    ["District valid mapping-grid area", f"{land.loc[land.worldcover_code.astype(str) == 'all', 'area_ha'].iloc[0]:,.0f} ha"],
+    ["Eligible agricultural area (ESA WorldCover classes 10, 30, 40)", f"{land.loc[land.worldcover_code.astype(str) == 'eligible', 'area_ha'].iloc[0]:,.0f} ha"],
+    ["Eligible prediction pixels", f"{msum['n_valid_pixels']:,}"],
+    ["Mapped eligible area", f"{msum['mapped_area_ha']:,.0f} ha"],
     ["Area of applicability threshold (DI)", f"{msum['aoa_threshold']:.4f}"],
     ["Area inside applicability domain", f"{msum['ha_inside_aoa']:,.0f} ha "
                                          f"({msum['pct_inside_aoa']:.2f} %)"],
@@ -211,6 +236,7 @@ T["T10d_map_metadata"] = pd.DataFrame([
                                           f"({100-msum['pct_inside_aoa']:.2f} %)"],
     ["Sampling density", f"1 sample per {msum['mapped_area_ha']/110:,.0f} ha"],
 ], columns=["Item", "Value"])
+T["T12_temporal_ablation"] = abl.round(4)
 
 # ---------------- Table 11 : out-of-fold predictions -----------------------
 T["T11_out_of_fold_predictions"] = ovp.round(4)

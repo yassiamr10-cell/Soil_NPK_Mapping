@@ -1,0 +1,7 @@
+target,model,max_features,min_samples_leaf,colsample_bytree,learning_rate,max_depth
+K,RF,0.2,3.0,,,
+K,XGB,,,0.6,0.05,3.0
+N,RF,0.7,3.0,,,
+N,XGB,,,0.6,0.05,3.0
+P,RF,0.7,3.0,,,
+P,XGB,,,0.6,0.05,5.0

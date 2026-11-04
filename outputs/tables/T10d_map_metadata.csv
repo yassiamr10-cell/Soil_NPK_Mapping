@@ -1,0 +1,14 @@
+Item,Value
+Coordinate reference system (rasters),EPSG:4326 — WGS 84 geographic
+Coordinate reference system (figures),EPSG:26191 — Merchich / Nord Maroc
+Nominal grid resolution,10 m
+Effective pixel size at 32.3 N,8.45 x 9.93 m
+Pixel area,0.00840 ha
+District valid mapping-grid area,"78,438 ha"
+"Eligible agricultural area (ESA WorldCover classes 10, 30, 40)","74,012 ha"
+Eligible prediction pixels,"8,719,774"
+Mapped eligible area,"73,212 ha"
+Area of applicability threshold (DI),0.4683
+Area inside applicability domain,"56,905 ha (77.73 %)"
+Area outside applicability domain,"16,307 ha (22.27 %)"
+Sampling density,1 sample per 666 ha
