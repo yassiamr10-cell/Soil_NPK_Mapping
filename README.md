@@ -1,5 +1,8 @@
 # Soil macronutrient mapping in the Beni Moussa irrigated district, Morocco
 
+[![DOI - Code & Data](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23947696-blue)](https://doi.org/10.5281/zenodo.23947696)
+[![DOI - Raster Archive](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23947794-blue)](https://doi.org/10.5281/zenodo.23947794)
+
 This is the **R2 corrected re-upload package** for the study of total nitrogen (N), Olsen phosphorus (P), and exchangeable potassium (K) mapped from Sentinel-2 predictors and 110 topsoil samples in the Beni Moussa irrigated district, Morocco.
 
 The paper uses nested spatial block cross-validation. Results are reconnaissance-scale estimates and must not be used alone for variable-rate fertiliser prescriptions.
