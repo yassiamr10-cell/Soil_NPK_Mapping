@@ -131,11 +131,31 @@ msum = json.load(open(os.path.join(RES, "03_map_summary.json")))
 casum = pd.read_csv(os.path.join(RES, "03_class_areas.csv"))
 
 aoa, ext = load_proj(os.path.join(MAPS, "AOA_10m.tif"), resampling=Resampling.nearest)
+inside_aoa = (aoa > 0.5)
 outside = (aoa < 0.5)
 
 CRS_NOTE = (f"Projection: Merchich / Nord Maroc (EPSG:{DST_EPSG})   |   axis units km"
             f"   |   nominal prediction grid 10 m   |   source Sentinel-2 MSI L2A")
 GREY_MASK = "#C9CFC8"
+
+
+def draw_outside_aoa_and_mask(ax, data, e):
+    """Paint eligible pixels outside AOA grey and leave non-agricultural pixels white."""
+    ax.imshow(np.where(outside, 0.0, np.nan), extent=ext, origin="upper",
+              cmap=ListedColormap([GREY_MASK]), zorder=2, interpolation="nearest")
+    return np.where(inside_aoa & ~np.isnan(data), data, np.nan)
+
+
+def mask_legend(ax):
+    ax.legend(handles=[
+        Line2D([], [], marker="o", ls="", mfc="none", mec="#111111", ms=4,
+               label="soil sample (n = 110)"),
+        Line2D([], [], marker="s", ls="", mfc=GREY_MASK, mec="#666666", ms=5,
+               label="outside area of applicability"),
+        Line2D([], [], marker="s", ls="", mfc="white", mec="#666666", ms=5,
+               label="non-agricultural / excluded")],
+        loc="upper left", fontsize=6.2, framealpha=0.92, frameon=True,
+        edgecolor="#D9DFD8")
 
 
 # =========================================== Figure 1 : study area + design
@@ -177,9 +197,7 @@ def continuous_figure(algo, fname):
         ax = axes[i]
         a, e = load_proj(os.path.join(MAPS, f"{tgt}_{algo}_10m.tif"))
         vmin, vmax = np.nanpercentile(a, [1, 99])
-        am = np.where(outside, np.nan, a)
-        ax.imshow(np.where(np.isnan(a), np.nan, 0.0), extent=e, origin="upper",
-                  cmap=ListedColormap([GREY_MASK]), zorder=2)
+        am = draw_outside_aoa_and_mask(ax, a, e)
         im = ax.imshow(am, extent=e, origin="upper", cmap="viridis",
                        vmin=vmin, vmax=vmax, zorder=3, interpolation="nearest")
         base_panel(ax, e, bnd, pts, ptsize=5)
@@ -187,13 +205,7 @@ def continuous_figure(algo, fname):
         cb.set_label("mg kg$^{-1}$", fontsize=7.6); cb.ax.tick_params(labelsize=7)
         ax.set_title(f"{PANEL[i]}  {LONGNAME[tgt]}", fontsize=8.8, loc="left", pad=6)
         if i == 0:
-            ax.legend(handles=[
-                Line2D([], [], marker="o", ls="", mfc="none", mec="#111111", ms=4,
-                       label="soil sample (n = 110)"),
-                Line2D([], [], marker="s", ls="", mfc=GREY_MASK, mec="#666", ms=5,
-                       label="outside area of applicability")],
-                loc="upper left", fontsize=6.4, framealpha=0.92, frameon=True,
-                edgecolor="#D9DFD8")
+            mask_legend(ax)
     fig.text(0.5, 0.003, CRS_NOTE, ha="center", fontsize=6.6, color="#46524D")
     fig.tight_layout(h_pad=1.5)
     fig.savefig(os.path.join(FIG, fname), dpi=DPI)
@@ -213,9 +225,7 @@ for i, tgt in enumerate(TARGETS):
     a, e = load_proj(os.path.join(MAPS, f"{tgt}_RF_SD_10m.tif"))
     m, _ = load_proj(os.path.join(MAPS, f"{tgt}_RF_10m.tif"))
     vmax = np.nanpercentile(a, 99)
-    am = np.where(outside, np.nan, a)
-    ax.imshow(np.where(np.isnan(a), np.nan, 0.0), extent=e, origin="upper",
-              cmap=ListedColormap([GREY_MASK]), zorder=2)
+    am = draw_outside_aoa_and_mask(ax, a, e)
     im = ax.imshow(am, extent=e, origin="upper", cmap="cividis", vmin=0, vmax=vmax,
                    zorder=3, interpolation="nearest")
     base_panel(ax, e, bnd, pts, ptsize=5)
@@ -224,6 +234,8 @@ for i, tgt in enumerate(TARGETS):
     with np.errstate(invalid="ignore", divide="ignore"):
         rel = 100 * np.nanmedian(am / np.where(np.abs(m) < 1e-6, np.nan, m))
     ax.set_title(f"{PANEL[i]}  {LONGNAME[tgt]}", fontsize=8.8, loc="left", pad=6)
+    if i == 0:
+        mask_legend(ax)
 fig.text(0.5, 0.003, CRS_NOTE, ha="center", fontsize=6.6, color="#46524D")
 fig.tight_layout(h_pad=1.5)
 fig.savefig(os.path.join(FIG, "Figure_10_uncertainty_maps.png"), dpi=DPI)
@@ -245,9 +257,7 @@ for i, tgt in enumerate(TARGETS):
     a, e = load_proj(os.path.join(MAPS, f"{tgt}_RF_10m.tif"), resampling=Resampling.bilinear)
     cls = np.digitize(a, TH[tgt]).astype(float)
     cls[np.isnan(a)] = np.nan
-    cls = np.where(outside, np.nan, cls)
-    ax.imshow(np.where(np.isnan(a), np.nan, 0.0), extent=e, origin="upper",
-              cmap=ListedColormap([GREY_MASK]), zorder=2)
+    cls = draw_outside_aoa_and_mask(ax, cls, e)
     ax.imshow(cls, extent=e, origin="upper", cmap=cmap, norm=norm, zorder=3,
               interpolation="nearest")
     base_panel(ax, e, bnd, pts, ptsize=5)

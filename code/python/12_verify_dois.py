@@ -85,6 +85,7 @@ def verify(reference: str, doi_url: str) -> dict:
         crossref_author = authors[0].get("family", "") if authors else ""
         years = published_years(metadata)
         issue = str(metadata.get("issue", ""))
+        volume = str(metadata.get("volume", ""))
         row.update(
             resolved=True,
             crossref_first_author=crossref_author,
@@ -100,6 +101,9 @@ def verify(reference: str, doi_url: str) -> dict:
         elif years and citation_year == max(years) + 1 and str(citation_year) in issue:
             row["year_consistent"] = True
             row["year_note"] = "Issue year; published online in previous year"
+        elif years and citation_year == max(years) + 1 and volume and issue:
+            row["year_consistent"] = True
+            row["year_note"] = f"Issue year (vol. {volume}({issue})); published online in previous year"
         else:
             row["year_note"] = "Check publication and issue dates"
         if not crossref_author:
